@@ -17,20 +17,41 @@ if ! mkdir -p "$reportdir"; then
     exit 1
 fi
 
-# Filter ERROR entries and save them to a report
-grep -E '^[0-9-]+ [0-9:]+ ERROR ' \
-"$logfile" > "$reportfile"
+# Create a temporary report file
+tempfile=$(mktemp "$reportdir/errors.XXXXXX") || exit 1
 
-# Check the exit status of grep
+# Open the temporary report for writing
+if ! exec 3> "$tempfile"; then
+    rm -f "$tempfile"
+    echo "Error: Cannot write temporary report" >&2
+    exit 1
+fi
+
+# Filter ERROR entries into the temporary report
+grep -E '^[0-9-]+ [0-9:]+ ERROR ' "$logfile" >&3
 grep_status=$?
+exec 3>&-
 
+# Check for technical errors
 if [[ "$grep_status" -gt 1 ]]; then
+    rm -f "$tempfile"
     echo "Error: Log analysis failed" >&2
     exit 1
 fi
 
 # Count the number of ERROR entries
-error_count=$(wc -l < "$reportfile")
+if ! error_count=$(wc -l < "$tempfile"); then
+    rm -f "$tempfile"
+    echo "Error: Cannot count ERROR entries" >&2
+    exit 1
+fi
+
+# Replace the report after successful analysis
+if ! mv "$tempfile" "$reportfile"; then
+    rm -f "$tempfile"
+    echo "Error: Cannot save report" >&2
+    exit 1
+fi
 
 # Display the result
 echo "Number of errors: $error_count"

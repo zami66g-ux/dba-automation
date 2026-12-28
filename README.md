@@ -177,3 +177,69 @@ bash scripts/configure.sh
 Grundlösningen fungerar, men vid upprepad körning skrivs konfigurationsfilen om trots att inställningen redan har rätt värde. Även den tidigare säkerhetskopian ersätts.
 
 Skriptet kan därför förbättras genom att kontrollera det befintliga värdet innan en ändring genomförs samt genom att införa validering och tydligare felhantering.
+
+
+### VG – Förbättrad konfigurationshantering
+
+Konfigurationsskriptet har vidareutvecklats för att förbättra flexibilitet, säkerhet och tillförlitlighet.
+
+Förbättringar:
+
+- Stöd för argument med standardvärden.
+- Validering av tillåtna värden (true och false).
+- Kontroll av filens existens samt läs- och skrivbehörighet.
+- Kontroll av att konfigurationsnyckeln förekommer exakt en gång.
+- Idempotens genom att undvika ändringar när rätt värde redan finns.
+- Unika säkerhetskopior som inte skriver över tidigare kopior.
+- Användning av en temporär fil för säkrare konfigurationsändringar.
+
+#### Körinstruktioner
+
+Standardkörning från projektroten:
+
+```bash
+bash scripts/configure.sh
+```
+
+Körning med argument:
+
+```bash
+bash scripts/configure.sh config/database.conf true
+```
+
+Unika säkerhetskopior sparas i `backups/database-before.*`.
+
+### VG – Förbättrad logganalys
+
+Logganalysskriptet har vidareutvecklats för att hantera tekniska fel utan att skriva över en tidigare fungerande rapport.
+
+Skriptet använder en temporär rapportfil och ersätter den befintliga rapporten först när analysen och räkningen av ERROR-rader har lyckats.
+
+Grep-kommandots exit codes hanteras enligt följande:
+
+- 0: ERROR-rader hittades.
+- 1: Inga ERROR-rader hittades. En tom rapport skapas.
+- Större än 1: Ett tekniskt fel har uppstått. Tidigare rapport bevaras.
+
+### VG – Testresultat
+
+| Test | Resultat |
+|---|---|
+| Konfigurationsändring med argument | Lyckades |
+| Ogiltigt värde | Avvisades |
+| Saknad konfigurationsfil | Avvisades |
+| Saknad konfigurationsnyckel | Avvisades |
+| Duplicerad konfigurationsnyckel | Avvisades |
+| Nekad skrivbehörighet | Avvisades |
+| Upprepad konfigurationskörning | Ingen onödig ändring |
+| Unika säkerhetskopior | Verifierades |
+| Standardlogg | 5 ERROR-rader |
+| Alternativ logg | 2 ERROR-rader |
+| Logg utan ERROR-rader | Tom rapport, exit code 0 |
+| Saknad loggfil | Exit code 1 |
+| Nekad läsbehörighet för loggfil | Exit code 1 |
+| Simulerat tekniskt grep-fel | Exit code 1 |
+| Bevarande av tidigare rapport vid fel | Verifierades med diff |
+| Borttagning av temporär rapport vid simulerat grep-fel | Verifierades |
+
+Testerna genomfördes i Bash på macOS med simulerade konfigurations- och loggfiler.
