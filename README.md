@@ -111,3 +111,69 @@ Loggfiler uppdateras kontinuerligt och behöver därför analyseras regelbundet.
 **Varför är versionshantering viktigt?**
 
 Versionshantering med Git gör det möjligt att följa ändringar i koden och återgå till tidigare versioner vid behov. Under arbetet har jag använt flera commits för att dokumentera utvecklingen av skriptet steg för steg. Detta skapar en tydlig struktur och underlättar både felsökning och samarbete.
+
+
+## L2 – Automatiserade driftuppgifter
+
+### Syfte
+
+Syftet med denna del är att automatisera driftuppgifter med Bash, med fokus på säkerhetskopiering, återställning och konfigurationshantering.
+
+### Backup och återställning
+
+Skriptet `scripts/backup-demo.sh` skapar en komprimerad säkerhetskopia av katalogerna `data/` och `config/`. Varje säkerhetskopia sparas i en katalog med en tidsstämpel.
+
+Kör skriptet från projektroten:
+
+```bash
+bash scripts/backup-demo.sh
+```
+
+Säkerhetskopiorna sparas i katalogen `backups/`.
+
+Manuell återställning har testats genom att extrahera ett arkiv till en separat katalog och jämföra de återställda filerna med originalfilerna med hjälp av `diff`.
+
+### Konfigurationshantering – demonstration
+
+Skriptet `scripts/configure-demo.sh` ändrar loggningsnivån från `INFO` till `WARNING`.
+
+```bash
+bash scripts/configure-demo.sh
+```
+
+### Eget konfigurationsskript – examination 1.2
+
+Skriptet `scripts/configure.sh` ändrar inställningen `backup_enabled` från `false` till `true` i konfigurationsfilen.
+
+Kör skriptet från projektroten:
+
+```bash
+bash scripts/configure.sh
+```
+
+**Indata:** `config/database.conf`
+
+**Resultat:** `backup_enabled=true`
+
+**Säkerhetskopia:** `backups/database-before-backup.conf`
+
+Övriga inställningar i konfigurationsfilen förblir oförändrade.
+
+### Testresultat
+
+| Test | Resultat |
+|---|---|
+| Skapa säkerhetskopia | Lyckades |
+| Återställa och jämföra filer | Lyckades |
+| Upprepad körning av backupskript | Separata säkerhetskopior skapades |
+| Ändra loggningsnivå | INFO ändrades till WARNING |
+| Aktivera backupinställning | false ändrades till true |
+| Kontrollera övriga inställningar | Oförändrade |
+| Upprepad konfigurationsändring | Samma värde, men filen skrevs om |
+| Grep exit codes | 0, 1 och 2 verifierades |
+
+### Förbättringsmöjligheter
+
+Grundlösningen fungerar, men vid upprepad körning skrivs konfigurationsfilen om trots att inställningen redan har rätt värde. Även den tidigare säkerhetskopian ersätts.
+
+Skriptet kan därför förbättras genom att kontrollera det befintliga värdet innan en ändring genomförs samt genom att införa validering och tydligare felhantering.
