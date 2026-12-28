@@ -14,3 +14,85 @@ Komplettera denna del med instruktioner för dina egna skript och playbooks unde
 Kör kommandon från projektets rotkatalog om inget annat anges.
 
 Publicera aldrig autentiseringsuppgifter, känslig information eller verkliga personuppgifter.
+
+
+## L1 – Bash och automatiserad logganalys
+
+### Syfte
+
+Syftet är att automatisera analysen av databasloggar genom att identifiera ERROR-poster och spara dem i en rapport.
+
+### Demonstrationsskript
+
+`scripts/analyze-demo.sh` analyserar demonstrationsloggen.
+
+Kör skriptet:
+
+```bash
+./scripts/analyze-demo.sh
+```
+
+- Input: `logs/demo.log`
+- Output: `reports/demo-errors.txt`
+
+### Logganalysskript
+
+`scripts/analyze-log.sh` identifierar rader med loggnivån ERROR och sparar resultatet i en rapport.
+
+Kör skriptet med standardloggen:
+
+```bash
+bash scripts/analyze-log.sh
+```
+
+- Input: `logs/database.log`
+- Output: `reports/errors.txt`
+
+Det går även att ange en annan loggfil som argument:
+
+```bash
+bash scripts/analyze-log.sh logs/demo.log
+```
+
+### Funktionalitet
+
+- Använder variabler för fil- och katalogsökvägar.
+- Skapar rapportkatalogen automatiskt om den saknas.
+- Filtrerar rader med loggnivån ERROR.
+- Skriver över rapporten vid varje lyckad analys för att undvika dubbletter.
+- Räknar och skriver ut antalet identifierade ERROR-poster.
+- Kontrollerar att loggfilen finns och är läsbar.
+- Hanterar fel vid skapande av rapportkatalogen.
+- Hanterar fel från grep.
+- Accepterar en alternativ loggfil som argument.
+
+### Testresultat
+
+| Test | Förväntat resultat | Faktiskt resultat |
+| --- | --- | --- |
+| database.log | 5 ERROR-poster | 5 ERROR-poster |
+| demo.log | 2 ERROR-poster | 2 ERROR-poster |
+| Saknad loggfil | Felmeddelande, exit code 1 | Godkänt |
+| Loggfil utan ERROR-poster | 0 ERROR-poster, exit code 0 | Godkänt |
+| Upprepad körning | Inga dubbletter | Godkänt |
+| Saknad rapportkatalog | Katalogen skapas automatiskt | Godkänt |
+
+### Exit codes
+
+- `0`: Analysen har genomförts utan körfel, även om inga ERROR-poster hittades.
+- `1`: Ett fel har inträffat vid analysen eller förberedelserna.
+
+### Versionshantering
+
+Git används för att dokumentera och följa projektets utveckling. Genererade rapporter exkluderas från versionshanteringen genom `.gitignore`.
+
+### Testresultat
+
+| Test | Förväntat resultat | Faktiskt resultat |
+| --- | --- | --- |
+| database.log | 5 ERROR-poster | 5 ERROR-poster |
+| demo.log | 2 ERROR-poster | 2 ERROR-poster |
+| Saknad loggfil | Felmeddelande, exit code 1 | Godkänt |
+| Loggfil utan ERROR-poster | 0 ERROR-poster, exit code 0 | Godkänt |
+| Upprepad körning | Inga dubbletter | Godkänt |
+| Saknad rapportkatalog | Katalogen skapas automatiskt | Godkänt |
