@@ -96,3 +96,18 @@ Git används för att dokumentera och följa projektets utveckling. Genererade r
 | Loggfil utan ERROR-poster | 0 ERROR-poster, exit code 0 | Godkänt |
 | Upprepad körning | Inga dubbletter | Godkänt |
 | Saknad rapportkatalog | Katalogen skapas automatiskt | Godkänt |
+
+
+### Reflektion
+
+**Varför är det värdefullt att automatisera logganalys?**
+
+Genom att automatisera logganalysen kan en DBA spara tid och minska risken för mänskliga fel. I stället för att manuellt gå igenom loggfiler identifierar skriptet ERROR-poster och sparar dem i en rapport. Detta gör det enklare att upptäcka problem och underlättar felsökningen.
+
+**Varför är det viktigt att skriptet kan köras flera gånger?**
+
+Loggfiler uppdateras kontinuerligt och behöver därför analyseras regelbundet. I mitt skript används `>` för att skriva över den tidigare rapporten vid varje körning. På så sätt undviks dubbletter och rapporten visar det aktuella resultatet.
+
+**Varför är versionshantering viktigt?**
+
+Versionshantering med Git gör det möjligt att följa ändringar i koden och återgå till tidigare versioner vid behov. Under arbetet har jag använt flera commits för att dokumentera utvecklingen av skriptet steg för steg. Detta skapar en tydlig struktur och underlättar både felsökning och samarbete.
