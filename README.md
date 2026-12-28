@@ -243,3 +243,46 @@ Grep-kommandots exit codes hanteras enligt följande:
 | Borttagning av temporär rapport vid simulerat grep-fel | Verifierades |
 
 Testerna genomfördes i Bash på macOS med simulerade konfigurations- och loggfiler.
+
+
+### Schemaläggning och loggning
+
+Cron kan användas för att automatisera återkommande driftuppgifter, exempelvis säkerhetskopiering varje natt klockan 02:00.
+
+Loggning testades manuellt från projektroten med följande kommando:
+
+```bash
+bash scripts/backup-demo.sh >> backups/run.log 2>&1
+```
+
+Kommandot sparar både standardutdata och felmeddelanden i samma loggfil utan att skriva över tidigare loggmeddelanden.
+
+Tillgängligt diskutrymme kontrollerades med:
+
+```bash
+df -h .
+```
+
+Backupkörningen lyckades med exit code 0. Ingen automatisk schemaläggning aktiverades.
+
+### Reflektion – L2
+
+#### Varför är det viktigt att testa återställning av en säkerhetskopia?
+
+Att skapa en säkerhetskopia innebär inte automatiskt att informationen kan återställas. Genom att testa återställningen kan man kontrollera att säkerhetskopian är användbar och att informationen överensstämmer med originalet.
+
+#### Varför bör konfigurationen kontrolleras före och efter en ändring?
+
+Genom att kontrollera konfigurationen före och efter en ändring kan man säkerställa att rätt inställning har ändrats och att övriga inställningar förblir oförändrade. Detta minskar risken för oavsiktliga förändringar och driftproblem.
+
+#### Varför är idempotens viktigt?
+
+Idempotens innebär att ett skript kan köras flera gånger med samma önskade resultat. Genom att undvika onödiga ändringar när konfigurationen redan har rätt värde minskar risken för fel och onödiga säkerhetskopior.
+
+#### Varför är det viktigt att skilja mellan olika exit codes från grep?
+
+Exit code 0 innebär att en matchning hittades, medan exit code 1 innebär att ingen matchning hittades. En exit code större än 1 indikerar ett tekniskt fel. Det är viktigt att skilja mellan dessa situationer eftersom en logg utan ERROR-rader inte är samma sak som en misslyckad logganalys.
+
+#### Vad kan hända om ett automatiserat skript körs från fel katalog eller med otillräckliga behörigheter?
+
+Skriptet kan misslyckas med att hitta, läsa eller ändra filer. Genom att kontrollera sökvägar, filbehörigheter och exit codes kan sådana problem upptäckas och hanteras på ett kontrollerat sätt.
